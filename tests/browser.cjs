@@ -100,6 +100,7 @@ const path = require("node:path"),
       ),
     });
     await click("#process");
+    await p.locator("#importer").waitFor({ state: "hidden" });
     assert.match(await text("#lines"), /00:04/);
     const down = p.waitForEvent("download");
     await click("#save");
