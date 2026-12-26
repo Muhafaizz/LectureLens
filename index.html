@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>LectureLens · Ruang belajar</title>
+    <meta
+      name="description"
+      content="Ubah rekaman kuliah menjadi transkrip, ringkasan, kartu belajar, dan kuis di browser."
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="logo">
+          <svg width="37" height="37" viewBox="0 0 38 38" aria-hidden="true">
+            <rect width="38" height="38" rx="12" fill="#6449DF" />
+            <path
+              d="M8 16v6m5-12v18m6-21v24m6-19v14m5-10v6"
+              fill="none"
+              stroke="white"
+              stroke-width="3"
+              stroke-linecap="round"
+            /></svg
+          >LectureLens
+        </div>
+        <div class="actions">
+          <button class="bare" id="help" data-icon="help" aria-label="Panduan">
+            <span>Panduan</span></button
+          ><button id="open" class="primary" data-icon="plus">
+            Materi baru
+          </button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="row heading">
+        <div>
+          <div id="eyebrow">RUANG BELAJAR</div>
+          <h1 id="title"></h1>
+          <p id="meta"></p>
+        </div>
+        <div class="actions">
+          <button id="save" data-icon="download">Unduh TXT</button
+          ><button id="print" data-icon="book">Ekspor PDF</button>
+        </div>
+      </div>
+      <div class="columns">
+        <section>
+          <article class="playbox">
+            <div class="row">
+              <strong id="playerLabel" class="flex"></strong
+              ><button id="speed" aria-label="Kecepatan">1×</button>
+            </div>
+            <div class="flex player">
+              <button id="play" aria-label="Putar"></button>
+              <div class="track">
+                <svg
+                  id="waves"
+                  viewBox="0 0 500 58"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                ></svg
+                ><input
+                  type="range"
+                  min="0"
+                  max="1000"
+                  value="0"
+                  id="seek"
+                  aria-label="Posisi"
+                />
+              </div>
+            </div>
+            <div class="row time">
+              <span id="elapsed"></span><span id="total"></span>
+            </div>
+            <audio id="audio" preload="metadata"></audio>
+          </article>
+          <article class="transcript">
+            <div class="row">
+              <h2 class="flex" data-icon="list">Transkrip</h2>
+              <button class="bare" id="edit" data-icon="edit">Edit</button>
+            </div>
+            <div class="search">
+              <span data-icon="search"></span
+              ><input
+                id="search"
+                placeholder="Cari di transkrip…"
+                aria-label="Cari di transkrip"
+              />
+            </div>
+            <div id="lines"></div>
+          </article>
+        </section>
+        <article class="study">
+          <nav>
+            <button data-tab="summary" data-icon="spark">Ringkasan</button
+            ><button data-tab="cards" data-icon="cards">Kartu</button
+            ><button data-tab="quiz" data-icon="quiz">Kuis</button
+            ><button data-tab="ask" data-icon="chat">Tanya</button>
+          </nav>
+          <div id="content"></div>
+        </article>
+      </div>
+      <footer class="flex" data-icon="lock">
+        File diproses di perangkat ini. Unduh catatan sebelum menutup tab.
+      </footer>
+    </main>
+    <dialog id="importer">
+      <div class="row">
+        <h2 id="modalTitle">Materi baru</h2>
+        <button
+          data-close
+          class="bare"
+          data-icon="close"
+          aria-label="Tutup"
+        ></button>
+      </div>
+      <form id="newform">
+        <label for="material">Judul materi</label
+        ><input
+          id="material"
+          placeholder="Contoh: Struktur Data"
+          maxlength="100"
+        />
+        <div id="files">
+          <label for="source">Audio atau transkrip</label>
+          <input id="source" type="file" accept="audio/*,.txt,.srt,.vtt" />
+          <p>
+            Unggah TXT, SRT, VTT atau audio hingga 30 menit dan 80 MB. Untuk
+            audio, Whisper Tiny diunduh saat pertama dipakai dan membutuhkan
+            memori tambahan.
+          </p>
+          <label for="language">Bahasa rekaman</label
+          ><select id="language">
+            <option value="indonesian">Indonesia</option>
+            <option value="english">Inggris</option>
+            <option value="">Deteksi otomatis</option>
+          </select>
+        </div>
+        <label for="raw">Teks transkrip</label
+        ><textarea
+          id="raw"
+          rows="5"
+          placeholder="Tempel teks di sini, atau pilih file di atas. Gunakan [00:15] di awal baris jika ada penanda waktu."
+        ></textarea>
+        <small id="remind"
+          >Materi baru akan menggantikan sesi ini. Simpan catatan terlebih
+          dahulu.</small
+        >
+        <p role="status" id="status"></p>
+        <div class="actions">
+          <button type="submit" class="primary" id="process">Olah materi</button
+          ><button type="button" id="cancel" data-close>Batal</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="guide">
+      <div class="row">
+        <h2>Panduan singkat</h2>
+        <button
+          data-close
+          class="bare"
+          data-icon="close"
+          aria-label="Tutup"
+        ></button>
+      </div>
+      <p>
+        <b>1. Buka materi.</b> Gunakan contoh atau impor file. Rekaman harus
+        milikmu atau sudah diizinkan. Audio diproses lokal setelah browser
+        mengambil pustaka dan model dari internet. Periksa hasil transkripsi dan
+        koreksi melalui Edit.
+      </p>
+      <p>
+        <b>2. Telusuri sumber.</b> Klik waktu untuk berpindah bagian. Pada
+        materi tanpa audio, tombol putar menyorot teks dengan laju baca
+        perkiraan. Tombol ini tidak menghasilkan suara.
+      </p>
+      <p>
+        <b>3. Belajar.</b> Ringkasan memilih kutipan penting. Kartu dan kuis
+        menyembunyikan istilah. Tanya mencari kutipan lewat kata yang sama.
+        Usahakan memakai istilah dari materi.
+      </p>
+      <p>
+        <b>4. Simpan.</b> Pilih Unduh TXT atau Ekspor PDF lalu pilih Simpan
+        sebagai PDF di dialog cetak.
+      </p>
+      <button id="demo">Kembali ke contoh</button>
+    </dialog>
+    <section id="paper"></section>
+    <div class="note" id="toast" role="status" hidden></div>
+    <script src="core.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
